@@ -1,0 +1,181 @@
+classDiagram
+    class WorthItApp {
+        -DayClock dayClock
+        +body Scene
+    }
+    class ContentView {
+        -ItemListScope selection
+        -Array~Item~ path
+    }
+    class ItemListScope {
+        <<enumeration>>
+        allActive
+        category(Category)
+        archived
+        +includes(Item item) Bool
+    }
+    class SidebarView {
+        +Binding~ItemListScope~ selection
+        -Array~Category~ categories
+        -CategoryStore store
+    }
+    class ItemListView {
+        +ItemListScope scope
+        -ItemListQuery query
+        -Array~Item~ items
+    }
+    class ItemDetailView {
+        -Item item
+        -CostCalculator calculator
+    }
+    class ItemFormView {
+        -ItemDraft draft
+        -Item? editingItem
+        +save() void
+    }
+    class DayClock {
+        +Date today
+        -Calendar calendar
+        +refresh() void
+    }
+
+    class Item {
+        +String name
+        +Decimal purchasePrice
+        +Date purchaseDate
+        +ItemStatus status
+        +Date? costEndDate
+        +Decimal? resalePrice
+        +String note
+        +Category? category
+        +Date createdAt
+        +updateDetails(String name, Decimal purchasePrice, Date purchaseDate, String note, Category? category, Date today) throws void
+        +markRetired(Date date, Date today) throws void
+        +markSold(Date date, Decimal resalePrice, Date today) throws void
+        +markInUse() void
+    }
+    class ItemStatus {
+        <<enumeration>>
+        inUse
+        retired
+        sold
+    }
+    class ItemRules {
+        +validate(String name, Decimal purchasePrice, Date purchaseDate, ItemStatus status, Date? costEndDate, Decimal? resalePrice, Date today, Calendar calendar) Array~ItemValidationError~$
+    }
+    class ItemValidationError {
+        <<enumeration>>
+        emptyName
+        negativePurchasePrice
+        futurePurchaseDate
+        missingCostEndDate
+        futureCostEndDate
+        costEndBeforePurchase
+        missingResalePrice
+        negativeResalePrice
+    }
+    class Category {
+        +String name
+        +Int sortOrder
+        +Array~Item~ items
+    }
+    class CategoryStore {
+        -ModelContext context
+        +add(String name) throws Category
+        +rename(Category category, String name) throws void
+        +delete(Category category) void
+    }
+    class CategoryValidationError {
+        <<enumeration>>
+        emptyName
+        duplicateName
+    }
+    class DefaultCategorySeeder {
+        +seedIfNeeded(ModelContext context, UserDefaults defaults) void$
+    }
+
+    class CostCalculator {
+        -Calendar calendar
+        +costDays(Item item, Date asOf) Int
+        +netCost(Item item) Decimal
+        +dailyCost(Item item, Date asOf) Decimal
+    }
+    class ItemDraft {
+        +String name
+        +Decimal purchasePrice
+        +Date purchaseDate
+        +ItemStatus status
+        +Date costEndDate
+        +Decimal resalePrice
+        +String note
+        +Category? category
+        +init(Item? item, Date today)
+        +validationErrors(Date today) Array~ItemValidationError~
+        +apply(Item item, Date today) throws void
+        +makeItem(Date today) throws Item
+    }
+    class ItemSortOrder {
+        <<enumeration>>
+        dailyCostLowest
+        dailyCostHighest
+        newestPurchase
+        priceHighest
+        name
+    }
+    class ItemListQuery {
+        +String searchText
+        +ItemSortOrder sortOrder
+        +apply(Array~Item~ items, ItemListScope scope, CostCalculator calculator, Date asOf) Array~Item~
+    }
+    class ItemListSummary {
+        +Decimal totalPurchaseCost
+        +Decimal totalDailyCost
+        +Int itemCount
+        +make(Array~Item~ items, ItemListScope scope, CostCalculator calculator, Date asOf) ItemListSummary$
+    }
+
+    WorthItApp *-- DayClock
+    WorthItApp ..> ContentView
+    WorthItApp ..> DefaultCategorySeeder
+    ContentView --> ItemListScope
+    ContentView ..> SidebarView
+    ContentView ..> ItemListView
+    ContentView ..> ItemDetailView
+    ContentView ..> DayClock
+    SidebarView *-- CategoryStore
+    ItemListView --> ItemListScope
+    ItemListView *-- ItemListQuery
+    ItemListView ..> ItemFormView
+    ItemListView ..> ItemListSummary
+    ItemDetailView --> Item
+    ItemDetailView ..> ItemFormView
+    ItemFormView *-- ItemDraft
+
+    Category "0..1" o-- "*" Item
+    Item --> ItemStatus
+    Item ..> ItemRules
+    ItemDraft ..> ItemRules
+    ItemRules ..> ItemValidationError
+    ItemListScope --> Category
+    ItemListScope ..> Item
+    CategoryStore ..> Category
+    CategoryStore ..> CategoryValidationError
+    DefaultCategorySeeder ..> Category
+    CostCalculator ..> Item
+    ItemDraft ..> Item
+    ItemDraft --> Category
+    ItemListQuery --> ItemSortOrder
+    ItemListQuery ..> ItemListScope
+    ItemListQuery ..> CostCalculator
+    ItemListSummary ..> CostCalculator
+    ItemListSummary ..> ItemListScope
+
+    classDef added fill:#d4edda,stroke:#2e7d32
+    classDef changed fill:#fff3cd,stroke:#b8860b
+
+    class ContentView:::changed
+    class SidebarView:::changed
+    class ItemListView:::changed
+    class ItemListSummary:::added
+
+    note "綠色：新增類別；黃色：修改類別；無色：既有未修改類別"
