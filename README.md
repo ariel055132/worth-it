@@ -1,0 +1,86 @@
+# Worth It
+
+一款 macOS App，用來記錄你擁有的物品，算出每件東西「每天花你多少錢」，幫你看清楚哪些東西真的值得。
+
+## 功能
+
+- **日均成本**：淨成本 ÷ 使用天數。購買當天算第 1 天，使用中的物品會每天更新。
+- **退役與售出**：退役的物品只算到退役那天；售出時填二手售價，會從成本扣掉。先退役再售出的物品，閒置期間不算進成本。
+- **自訂分類**：第一次開啟會建立預設分類（3C 電子、服飾配件、家具家電等），之後可以自由新增、修改、刪除。
+- **排序**：可以依日均成本、購買日、價格或名稱排序。
+- **封存**：退役和已售出的物品會集中在一個獨立清單，不會跟使用中的混在一起。
+
+## 系統需求
+
+- macOS 15（Sequoia）以上
+- Apple Silicon 或 Intel Mac 都可以
+
+## 安裝
+
+1. 到 [Releases](https://github.com/ariel055132/worth-it/releases/latest) 下載最新版的 `WorthIt-<版本>.dmg`（也可以下載 `.zip`）。
+2. 打開 dmg，把 **WorthIt** 拖到 **Applications**（應用程式）資料夾。
+3. 第一次開啟的時候，macOS 會跳出「無法驗證開發者」的警告（原因見下方說明），請依下面任一方式放行。
+
+### 第一次開啟被擋住怎麼辦
+
+**方法一：從系統設定放行**
+
+1. 先雙擊 WorthIt，看到警告後按「完成」。
+2. 打開 **系統設定 → 隱私權與安全性**，捲到最下面。
+3. 會看到「已阻擋 WorthIt」，按 **強制打開**，再輸入密碼確認。
+
+**方法二：用終端機**
+
+```bash
+xattr -dr com.apple.quarantine /Applications/WorthIt.app
+```
+
+放行一次之後就能正常開啟，不用再處理。
+
+> **為什麼會被擋？** Worth It 目前沒有用 Apple Developer ID 簽章，也沒有經過 Apple 公證，macOS 預設會阻擋這類從網路下載的 App。如果想確認檔案沒被改過，可以拿 Release 附的 `SHA256SUMS.txt` 比對：
+>
+> ```bash
+> shasum -a 256 -c SHA256SUMS.txt
+> ```
+
+### 資料存放位置
+
+所有資料都只存在你的電腦裡（SwiftData），不會上傳。資料在：
+
+```
+~/Library/Containers/dev.worthit.WorthIt/
+```
+
+要完全移除的話，把 App 和這個資料夾一起刪掉就可以了。
+
+## 從原始碼建置
+
+需要 Xcode 16 以上。
+
+```bash
+git clone https://github.com/ariel055132/worth-it.git
+cd worth-it
+open WorthIt.xcodeproj
+```
+
+在 Xcode 選 **WorthIt** scheme，按 ⌘R 執行。
+
+## 打包發佈
+
+```bash
+scripts/release.sh
+```
+
+腳本會打包 Release 版本（同時支援 Apple Silicon 和 Intel，使用 ad-hoc 簽章），產出放在 `build/release/`：
+
+| 檔案 | 說明 |
+|---|---|
+| `WorthIt-<版本>.zip` | 壓縮好的 App |
+| `WorthIt-<版本>.dmg` | 可以拖到「應用程式」安裝的磁碟映像 |
+| `SHA256SUMS.txt` | 上面兩個檔案的校驗碼 |
+
+版本號取自 Xcode 專案的 `MARKETING_VERSION`。要發佈新版本：
+
+1. 在 Xcode 更新版本號，然後執行 `scripts/release.sh`。
+2. `git tag v<版本> && git push origin v<版本>`
+3. 到 GitHub → Releases → **Draft a new release**，選剛推上去的 tag，把三個檔案上傳後發佈。
