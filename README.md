@@ -95,3 +95,7 @@ scripts/release.sh
 | `WorthIt-<版本>.zip` | 壓縮好的 App |
 | `WorthIt-<版本>.dmg` | 可以拖到「應用程式」安裝的磁碟映像 |
 | `SHA256SUMS.txt` | 上面兩個檔案的校驗碼 |
+
+## 授權
+
+以 [MIT License](LICENSE) 釋出。
