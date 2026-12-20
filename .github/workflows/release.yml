@@ -1,0 +1,54 @@
+name: Release
+
+# 推送 v* tag（例如 v0.2.0）時：先跑測試，通過後打包並建立 GitHub Release。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: 打包並發佈
+    needs: test
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 選擇 Xcode 27.2（與開發環境相同）
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: 確認 tag 與 App 版本號一致
+        run: |
+          version="$(xcodebuild -project WorthIt.xcodeproj -scheme WorthIt -configuration Release \
+            -showBuildSettings | awk -F' = ' '/ MARKETING_VERSION = / && !v {v=$2} END {print v}')"
+          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "::error::tag 是 $GITHUB_REF_NAME，但 MARKETING_VERSION 是 $version。請先在 Xcode 更新版本號再打 tag。"
+            exit 1
+          fi
+
+      - name: 打包
+        run: scripts/release.sh
+
+      - name: 建立 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "build/release/WorthIt-$version.dmg" \
+            "build/release/WorthIt-$version.zip" \
+            build/release/SHA256SUMS.txt \
+            --title "Worth It $version" \
+            --notes-file .github/release-notes.md \
+            --generate-notes \
+            --verify-tag
