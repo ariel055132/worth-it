@@ -4,6 +4,13 @@
 
 一款 macOS App，用來記錄你擁有的物品，算出每件東西「每天花你多少錢」，幫你看清楚哪些東西真的值得。
 
+<p align="center">
+  <img src="docs/images/Overview.png" alt="物品清單：依分類顯示每件物品的日均成本與已使用天數" width="720">
+</p>
+<p align="center">
+  <img src="docs/images/AddItem.png" alt="新增物品：填寫名稱、分類、購買價格、日期與狀態" width="360">
+</p>
+
 ## 功能
 
 - **日均成本**：淨成本 ÷ 使用天數。購買當天算第 1 天，使用中的物品會每天更新。
