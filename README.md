@@ -1,5 +1,7 @@
 # Worth It
 
+[![CI](https://github.com/ariel055132/worth-it/actions/workflows/ci.yml/badge.svg)](https://github.com/ariel055132/worth-it/actions/workflows/ci.yml)
+
 一款 macOS App，用來記錄你擁有的物品，算出每件東西「每天花你多少錢」，幫你看清楚哪些東西真的值得。
 
 ## 功能
@@ -55,7 +57,7 @@ xattr -dr com.apple.quarantine /Applications/WorthIt.app
 
 ## 從原始碼建置
 
-需要 Xcode 16 以上。
+需要 Xcode 27.2 以上（與 CI 使用的版本相同）。
 
 ```bash
 git clone https://github.com/ariel055132/worth-it.git
@@ -63,9 +65,24 @@ cd worth-it
 open WorthIt.xcodeproj
 ```
 
-在 Xcode 選 **WorthIt** scheme，按 ⌘R 執行。
+在 Xcode 選 **WorthIt** scheme，按 ⌘R 執行，按 ⌘U 跑測試。
+
+每次推送到 `main` 或開 Pull Request 時，GitHub Actions 都會自動跑一次測試。
 
 ## 打包發佈
+
+### 自動發佈（建議）
+
+1. 在 Xcode 更新版本號（`MARKETING_VERSION`），commit 並推到 `main`。
+2. 打 tag 並推送：
+
+   ```bash
+   git tag v<版本> && git push origin v<版本>
+   ```
+
+GitHub Actions 會先跑測試，通過後自動打包並建立 Release，附上 dmg、zip 與校驗碼。如果 tag 跟 App 的版本號對不上，發佈會直接失敗，不會產出錯誤版本的檔案。
+
+### 在本機打包
 
 ```bash
 scripts/release.sh
@@ -78,9 +95,3 @@ scripts/release.sh
 | `WorthIt-<版本>.zip` | 壓縮好的 App |
 | `WorthIt-<版本>.dmg` | 可以拖到「應用程式」安裝的磁碟映像 |
 | `SHA256SUMS.txt` | 上面兩個檔案的校驗碼 |
-
-版本號取自 Xcode 專案的 `MARKETING_VERSION`。要發佈新版本：
-
-1. 在 Xcode 更新版本號，然後執行 `scripts/release.sh`。
-2. `git tag v<版本> && git push origin v<版本>`
-3. 到 GitHub → Releases → **Draft a new release**，選剛推上去的 tag，把三個檔案上傳後發佈。
