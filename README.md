@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/ariel055132/worth-it/actions/workflows/ci.yml/badge.svg)](https://github.com/ariel055132/worth-it/actions/workflows/ci.yml)
 
+**繁體中文** | [English](README.en.md)
+
 一款 macOS App，用來記錄你擁有的物品，算出每件東西「每天花你多少錢」，幫你看清楚哪些東西真的值得。
 
 <p align="center">
