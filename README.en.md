@@ -22,6 +22,7 @@ A macOS app that keeps track of the things you own and works out what each one c
 - **Custom categories**: a set of default categories (electronics, clothing & accessories, furniture & appliances, and more) is created the first time you open the app. After that you can add, rename and delete them freely.
 - **Sorting**: sort by daily cost, purchase date, price or name.
 - **Archive**: retired and sold items are kept in a separate list instead of being mixed in with the items you still use.
+- **Data export**: choose **File → 匯出資料…** (Export Data, ⇧⌘E) to save all your categories and items as a single JSON file, which you can keep as a backup.
 
 ## System requirements
 
