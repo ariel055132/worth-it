@@ -33,6 +33,18 @@ classDiagram
         -Item? editingItem
         +save() void
     }
+    class ExportDocument {
+        +Data data
+        +String defaultFilename
+        +fileWrapper(WriteConfiguration configuration) throws FileWrapper
+    }
+    class ExportDataAction {
+        -perform() void
+        +callAsFunction() void
+    }
+    class ExportCommands {
+        -ExportDataAction? exportData
+    }
     class DayClock {
         +Date today
         -Calendar calendar
@@ -94,6 +106,38 @@ classDiagram
         +seedIfNeeded(ModelContext context, UserDefaults defaults) void$
     }
 
+    class DataExporter {
+        +Int formatVersion$
+        -Calendar calendar
+        +makeSnapshot(ModelContext context, Date exportedAt, String appVersion) throws ExportSnapshot
+        +makeSnapshot(Array~Category~ categories, Array~Item~ items, Date exportedAt, String appVersion) ExportSnapshot
+        +encode(ExportSnapshot snapshot) throws Data
+        +defaultFilename(Date exportedAt) String
+    }
+    class ExportSnapshot {
+        +Int formatVersion
+        +String exportedAt
+        +String appVersion
+        +Array~CategoryRecord~ categories
+        +Array~ItemRecord~ items
+    }
+    class CategoryRecord {
+        +String id
+        +String name
+        +Int sortOrder
+    }
+    class ItemRecord {
+        +String name
+        +String? categoryId
+        +String purchasePrice
+        +String purchaseDate
+        +String status
+        +String? costEndDate
+        +String? resalePrice
+        +String note
+        +String createdAt
+    }
+
     class CostCalculator {
         -Calendar calendar
         +costDays(Item item, Date asOf) Int
@@ -137,6 +181,11 @@ classDiagram
     WorthItApp *-- DayClock
     WorthItApp ..> ContentView
     WorthItApp ..> DefaultCategorySeeder
+    WorthItApp *-- ExportCommands
+    ExportCommands --> ExportDataAction
+    ContentView ..> ExportDataAction
+    ContentView ..> DataExporter
+    ContentView --> ExportDocument
     ContentView --> ItemListScope
     ContentView ..> SidebarView
     ContentView ..> ItemListView
@@ -169,13 +218,23 @@ classDiagram
     ItemListQuery ..> CostCalculator
     ItemListSummary ..> CostCalculator
     ItemListSummary ..> ItemListScope
+    DataExporter ..> Category
+    DataExporter ..> Item
+    DataExporter ..> ExportSnapshot
+    ExportSnapshot *-- CategoryRecord
+    ExportSnapshot *-- ItemRecord
 
     classDef added fill:#d4edda,stroke:#2e7d32
     classDef changed fill:#fff3cd,stroke:#b8860b
 
+    class WorthItApp:::changed
     class ContentView:::changed
-    class SidebarView:::changed
-    class ItemListView:::changed
-    class ItemListSummary:::added
+    class ExportDocument:::added
+    class ExportDataAction:::added
+    class ExportCommands:::added
+    class DataExporter:::added
+    class ExportSnapshot:::added
+    class CategoryRecord:::added
+    class ItemRecord:::added
 
     note "綠色：新增類別；黃色：修改類別；無色：既有未修改類別"

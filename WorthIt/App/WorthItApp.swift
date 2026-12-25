@@ -29,6 +29,7 @@ struct WorthItApp: App {
         .commands {
             // ⌘N 留給「新增物品」。
             CommandGroup(replacing: .newItem) {}
+            ExportCommands()
         }
     }
 }
